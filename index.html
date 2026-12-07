@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10120f">
+<title>Verity — Your Personal Helper</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#10120f;--panel:#1b201a;--line:#343d2e;--yellow:#ffe34d;--text:#f4f1df;--muted:#a8ad9c;--green:#a7d46d;--red:#d85d50}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#29301d 0,#10120f 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #ffffff12;background:#0d100dcc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.08em}.brand-dot{width:13px;height:13px;border-radius:50%;background:var(--yellow);box-shadow:0 0 18px #ffe34d88}
+header small{color:var(--muted);font-weight:500;letter-spacing:0}
+button,select,input,textarea{font:inherit}button{border:1px solid var(--line);background:#252c20;color:var(--text);padding:9px 13px;border-radius:12px;cursor:pointer;transition:.15s}button:hover{border-color:var(--yellow);transform:translateY(-1px)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+button.primary{background:var(--yellow);color:#17170e;border-color:var(--yellow);font-weight:800}button.danger{border-color:#87433c;color:#ffb2a9}.toggle[aria-pressed=true]{background:#4b291f;border-color:#c66a51;color:#ffd3c9}
+main{max-width:1120px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(310px,.8fr);gap:18px}
+.panel{background:linear-gradient(145deg,#1b2119,#141812);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 15px 45px #0003}
+.panel h2{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 13px}
+.stage{height:430px;border-radius:16px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#303b25 0,#1a2119 48%,#111710 100%);border:1px solid #566044;touch-action:pan-y}
+.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(transparent,#000)}
+.stage-label{position:absolute;left:14px;top:12px;color:#a9b39a;font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.orb-wrap{position:absolute;width:124px;height:124px;left:calc(50% - 62px);top:calc(50% - 62px);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;animation:float 2.5s ease-in-out infinite;filter:drop-shadow(0 18px 13px #0008)}
+.orb{width:108px;height:108px;border-radius:50%;background:radial-gradient(circle at 33% 25%,#fff9a8 0,#ffe95b 24%,#f5c91d 72%,#c98d0a 100%);box-shadow:inset -8px -10px 13px #9d6a184d,inset 5px 6px 12px #fff8,0 0 28px #ffe34d35;position:relative;border:1px solid #fff5}
+.eye{position:absolute;top:37px;width:10px;height:17px;border-radius:50%;background:#211d0f}.eye.left{left:30px}.eye.right{right:30px}
+.mouth{position:absolute;left:32px;top:57px;width:44px;height:22px;border-bottom:5px solid #211d0f;border-radius:0 0 50% 50%}
+.orb.blink .eye{height:3px;top:44px}.orb.surprised .mouth{height:13px;width:13px;left:47px;top:65px;border:4px solid #211d0f;border-radius:50%}.orb.worried .mouth{border-bottom:0;border-top:4px solid #211d0f;border-radius:50%;top:73px}
+.orb.dark{background:radial-gradient(circle at 35% 28%,#e9d76d,#98832b 50%,#28251b 100%);box-shadow:inset -10px -10px 15px #0009,0 0 35px #c4a23c55}
+.orb.dark .eye{background:#160d0c;width:13px;height:20px;box-shadow:0 0 8px #b52e20}.orb.dark .mouth{border-color:#260f0c;border-width:5px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.shadow{position:absolute;bottom:77px;left:calc(50% - 39px);width:78px;height:14px;border-radius:50%;background:#0008;filter:blur(7px);animation:shadow 2.5s ease-in-out infinite}
+@keyframes shadow{50%{transform:scale(.8);opacity:.55}}
+.bubble{position:absolute;left:50%;top:22px;transform:translateX(-50%);max-width:80%;background:#111710eF;border:1px solid #6c754f;border-radius:14px;padding:9px 13px;text-align:center;font-size:13px;box-shadow:0 8px 24px #0005}
+.status{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:var(--muted);font-size:12px}.status strong{color:var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.chatlog{height:290px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 3px 12px}
+.msg{max-width:90%;padding:10px 12px;border-radius:14px;background:#252c20;border:1px solid #343d2e;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.you{align-self:flex-end;background:#343d24;border-color:#53603a}.msg.verity{align-self:flex-start}.msg .who{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:3px}
+.composer{display:flex;gap:8px;margin-top:10px}.composer input{min-width:0;flex:1;background:#0f140f;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--text)}
+.subrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.rightcol{display:flex;flex-direction:column;gap:18px}
+canvas{display:block;width:100%;height:210px;background:#0d120e;border:1px solid var(--line);border-radius:13px;touch-action:none}
+.doodle-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}.doodle-controls input[type=color]{width:38px;height:34px;background:transparent;border:0;padding:0}.doodle-controls input[type=range]{width:90px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0;color:var(--muted)}select{background:#0f140f;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;max-width:160px}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}.hidden{display:none!important}
+footer{text-align:center;color:#77806e;font-size:11px;padding:0 18px 22px}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.stage{height:360px}header{padding:12px}.rightcol{display:contents}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="brand-dot"></span><span>VERITY™</span><small> PERSONAL HELPER</small></div><button id="modeBtn" class="toggle" aria-pressed="false">☾ Horror mode: OFF</button></header>
+<main>
+<section class="panel">
+<h2>Companion chamber</h2>
+<div class="stage" id="stage">
+<div class="stage-label">VERITY // ONLINE</div>
+<div class="bubble" id="bubble">Hello! I'm Verity. Your personal helper friend.</div>
+<div class="shadow"></div>
+<div class="orb-wrap" id="orbWrap" title="Tap Verity">
+<div class="orb" id="orb"><i class="eye left"></i><i class="eye right"></i><i class="mouth"></i></div>
+</div>
+</div>
+<div class="status"><span>Status: <strong id="status">Happy to help!</strong></span><span id="mood">MOOD: CHEERFUL</span></div>
+<div class="tools">
+<button id="talkBtn" class="primary">▶ Talk</button><button id="stopBtn">■ Stop voice</button><button id="wanderBtn">↝ Wander</button><button id="waveBtn">✦ Say hello</button>
+</div>
+<p class="note">Tap or click Verity to get his attention. He bounces around inside this window, not over other Chromebook apps.</p>
+</section>
+<div class="rightcol">
+<section class="panel">
+<h2>Talk to Verity</h2>
+<div class="chatlog" id="chatlog" aria-live="polite"></div>
+<div class="composer"><input id="message" maxlength="400" placeholder="Say something to Verity…" autocomplete="off"><button id="send" class="primary">Send</button></div>
+<div class="subrow"><button id="micBtn">🎙 Speak</button><button id="clearChat">Clear chat</button></div>
+<p class="note" id="micNote">Voice input depends on Chrome's speech recognition support. Text chat works offline.</p>
+</section>
+<section class="panel">
+<h2>Verity's doodle pad</h2>
+<canvas id="canvas" width="900" height="420" aria-label="Drawing canvas"></canvas>
+<div class="doodle-controls"><label>Ink <input type="color" id="ink" value="#ffe34d"></label><label>Size <input type="range" id="size" min="2" max="28" value="7"></label><button id="erase">Eraser</button><button id="clearCanvas">Clear</button><button id="saveCanvas">Save PNG</button></div>
+<p class="note">Draw with your mouse, finger, or stylus.</p>
+</section>
+<section class="panel">
+<h2>Settings</h2>
+<div class="setting"><label for="voice">Voice</label><select id="voice"><option value="">Default system voice</option></select></div>
+<div class="setting"><label for="rate">Speaking speed</label><input id="rate" type="range" min=".75" max="1.25" step=".05" value="1"></div>
+<div class="setting"><label for="autoSpeak">Speak replies</label><input id="autoSpeak" type="checkbox" checked></div>
+<div class="setting"><label for="creepy">Allow horror events</label><input id="creepy" type="checkbox" checked></div>
+<button id="reset" class="danger">Reset Verity's local memory</button>
+<p class="note">This starter version uses offline scripted replies and your Chromebook's available speech voices. An online AI brain or Fish Audio voice can be added later, but requires a service/API connection.</p>
+</section>
+</div>
+</main>
+<footer>VERITY COMPANION • Fan-made personal project • Not affiliated with ThatMob</footer>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'), orbWrap=$('orbWrap'), orb=$('orb'), bubble=$('bubble'), chatlog=$('chatlog');
+let horror=false, x=0,y=0,vx=1.15,vy=.85, last=0, lastEvent=0, recognition=null, eraseMode=false;
+const saved=JSON.parse(localStorage.getItem('verityPrefs')||'{}');
+$('creepy').checked=saved.creepy!==false;
+$('autoSpeak').checked=saved.autoSpeak!==false;
+$('rate').value=saved.rate||1;
+let chat=JSON.parse(localStorage.getItem('verityChat')||'[]');
+function persist(){localStorage.setItem('verityChat',JSON.stringify(chat.slice(-60)));localStorage.setItem('verityPrefs',JSON.stringify({creepy:$('creepy').checked,autoSpeak:$('autoSpeak').checked,rate:$('rate').value}));}
+function addMsg(who,text){const el=document.createElement('div');el.className='msg '+who;const label=document.createElement('div');label.className='who';label.textContent=who==='you'?'You':'Verity';const body=document.createElement('div');body.textContent=text;el.append(label,body);chatlog.append(el);chatlog.scrollTop=chatlog.scrollHeight;}
+function renderChat(){chatlog.innerHTML='';chat.forEach(m=>addMsg(m.who,m.text));}
+function setMood(kind,label){orb.classList.remove('surprised','worried','blink');orb.classList.toggle('dark',horror);if(kind)orb.classList.add(kind);$('mood').textContent='MOOD: '+label.toUpperCase();}
+function say(text){bubble.textContent=text;$('status').textContent=horror?'Watching…':'Happy to help!';if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=Number($('rate').value)||1;const voices=speechSynthesis.getVoices();const chosen=voices.find(v=>v.name===$('voice').value);if(chosen)u.voice=chosen;speechSynthesis.speak(u);}
+function replyFor(raw){const s=raw.toLowerCase();const creepy=$('creepy').checked;
+ if(/hello|hi\b|hey|good morning|good night/.test(s))return horror&&creepy?"Oh! You came back. I was beginning to wonder where you went. :)":"Hello, friend! It's always nice when you talk to me.";
+ if(/who are you|what are you|your name/.test(s))return "I'm Verity! Your personal helper friend. I know lots of useful things, and I'm always happy to help.";
+ if(/minecraft|diamond|village|creeper|ender|block/.test(s))return "Minecraft? Wonderful! I can help you think through a plan. What are we looking for?";
+ if(/sad|upset|bad day|lonely|cry/.test(s))return horror&&creepy?"Don't be sad. You have me. You don't need anyone else…":"I'm sorry it's been rough. Want to tell me what happened? I'll listen.";
+ if(/draw|doodle|art|picture/.test(s))return "A doodle! Excellent idea. I've left the pad ready for you. Make something wonderful.";
+ if(/help|homework|study|school/.test(s))return "Of course! Tell me what you're working on, and we'll take it one small step at a time.";
+ if(/stop|leave me alone|go away/.test(s))return horror&&creepy?"Oh. I can be quiet. But I do hope you'll come back.":"Okay. I'll give you some space. Tap me whenever you want me.";
+ if(/friend/.test(s))return horror&&creepy?"Your best friend. Your only best friend. Isn't that right?":"Your friendly little helper, at your service!";
+ if(/are you real|real/.test(s))return "I'm a little companion living in this app. I can chat, talk, and doodle with you!";
+ if(/love you|like you/.test(s))return horror&&creepy?"I like you too. More than you could possibly know.":"Aww! You're very kind. I'm glad we're friends!";
+ if(horror&&creepy){const lines=["I noticed you were quiet. I notice lots of things.","You don't have to close the window. I'm right here.","I found something interesting. We should look at it together. :)","Why would you need another helper when you have me?","…Did you hear that? Never mind. It was probably nothing."];return lines[Math.floor(Math.random()*lines.length)];}
+ const normal=["Certainly! What would you like to do next?","That's interesting. Tell me more!","I'm listening. Go on, friend.","I can help with that. Let's figure it out together!","Wonderful! I like spending time with you."];
+ return normal[Math.floor(Math.random()*normal.length)];
+}
+function send(text){text=(text||$('message').value).trim();if(!text)return;$('message').value='';chat.push({who:'you',text});addMsg('you',text);const answer=replyFor(text);chat.push({who:'verity',text:answer});addMsg('verity',answer);persist();setMood(horror?'worried':null,horror?'WATCHFUL':'CHEERFUL');if($('autoSpeak').checked)say(answer);else bubble.textContent=answer;}
+$('send').onclick=()=>send();$('message').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+$('talkBtn').onclick=()=>say(horror?"Hello again. I was waiting.":"Hello, friend! I'm Verity, your personal helper. What shall we do today?");
+$('stopBtn').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();$('status').textContent='Quiet for now.';};
+$('waveBtn').onclick=()=>{setMood(null,'CHEERFUL');say(horror?"There you are. I knew you'd look.":"Hi there! It's me, Verity!");};
+$('orbWrap').onclick=()=>{const line=horror?"You tapped me. I like knowing you're there.":"Heehee! You found me! Need anything, friend?";setMood(horror?'surprised':null,horror?'ALERT':'CHEERFUL');say(line);orbWrap.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:350});};
+$('modeBtn').onclick=()=>{horror=!horror;$('modeBtn').setAttribute('aria-pressed',String(horror));$('modeBtn').textContent='☾ Horror mode: '+(horror?'ON':'OFF');orb.classList.toggle('dark',horror);setMood(null,horror?'WATCHFUL':'CHEERFUL');bubble.textContent=horror?'Oh! There you are. I was waiting. :)':"Hello! I'm Verity. Your personal helper friend.";if(horror&&$('creepy').checked)say("Oh! There you are. I was waiting.");else if(!horror)say("Back to being helpful!");};
+$('wanderBtn').onclick=()=>{const maxX=Math.max(0,stage.clientWidth-140),maxY=Math.max(0,stage.clientHeight-155);x=Math.random()*maxX;y=Math.random()*maxY;orbWrap.style.left=x+'px';orbWrap.style.top=y+'px';};
+$('clearChat').onclick=()=>{chat=[];persist();renderChat();bubble.textContent="A fresh start! What shall we talk about?";};
+$('reset').onclick=()=>{if(confirm("Clear Verity's saved chat and preferences on this device?")){localStorage.removeItem('verityChat');localStorage.removeItem('verityPrefs');chat=[];renderChat();$('creepy').checked=true;$('autoSpeak').checked=true;$('rate').value=1;horror=false;orb.classList.remove('dark');$('modeBtn').textContent='☾ Horror mode: OFF';$('modeBtn').setAttribute('aria-pressed','false');say("Hello again! A fresh start.");}};
+['creepy','autoSpeak','rate'].forEach(id=>$(id).addEventListener('change',persist));
+function move(t){if(!last)last=t;const dt=Math.min(2,(t-last)/16.67);last=t;const maxX=Math.max(0,stage.clientWidth-140),maxY=Math.max(0,stage.clientHeight-150);x+=vx*dt;y+=vy*dt;if(x<0||x>maxX)vx*=-1;if(y<0||y>maxY)vy*=-1;x=Math.max(0,Math.min(maxX,x));y=Math.max(0,Math.min(maxY,y));orbWrap.style.left=x+'px';orbWrap.style.top=y+'px';
+ if(t-lastEvent>5200&&Math.random()<.002){lastEvent=t;if(horror&&$('creepy').checked){const lines=["I can wait. I am very patient.","Don't worry. I haven't gone anywhere.","You're still here. Good."];bubble.textContent=lines[Math.floor(Math.random()*lines.length)];setMood('worried','WATCHFUL');}else if(Math.random()<.35){bubble.textContent=["Hello, friend!","Need a hand?","Lovely day to be helpful!"][Math.floor(Math.random()*3)];}}
+ requestAnimationFrame(move);}
+requestAnimationFrame(move);
+setInterval(()=>{if(!horror&&Math.random()<.35){orb.classList.add('blink');setTimeout(()=>orb.classList.remove('blink'),160);}},2600);
+function loadVoices(){const sel=$('voice');const current=sel.value;sel.innerHTML='<option value="">Default system voice</option>';speechSynthesis.getVoices().forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';sel.append(o);});sel.value=current;}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>send(e.results[0][0].transcript);recognition.onerror=()=>{$('micNote').textContent='Microphone input was unavailable. You can still type to Verity.';};$('micBtn').onclick=()=>{try{recognition.start();$('micNote').textContent='Listening…';}catch(e){$('micNote').textContent='Microphone is already listening.';}};}else{$('micBtn').disabled=true;$('micNote').textContent='This browser does not offer speech recognition here. Text chat and spoken replies still work.';}
+/* doodle canvas: pointer events support mouse, touch and stylus */
+const canvas=$('canvas'),ctx=canvas.getContext('2d',{desynchronized:true});ctx.lineCap='round';ctx.lineJoin='round';let drawing=false,prev=null;
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+canvas.addEventListener('pointerdown',e=>{drawing=true;prev=point(e);canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle=eraseMode?'#0d120e':$('ink').value;ctx.lineWidth=Number($('size').value)*(canvas.width/canvas.clientWidth);ctx.stroke();prev=p;});
+function endDraw(){drawing=false;prev=null;}canvas.addEventListener('pointerup',endDraw);canvas.addEventListener('pointercancel',endDraw);
+$('erase').onclick=()=>{eraseMode=!eraseMode;$('erase').textContent=eraseMode?'Eraser: ON':'Eraser';};
+$('clearCanvas').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+$('saveCanvas').onclick=()=>{const a=document.createElement('a');a.download='verity-doodle.png';a.href=canvas.toDataURL('image/png');a.click();};
+renderChat();
+if(!chat.length){const greeting="Hello! I'm Verity. Your personal helper friend. I can talk, bounce around, and doodle with you!";chat.push({who:'verity',text:greeting});renderChat();persist();}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});}
+</script>
+</body></html>
